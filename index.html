@@ -49,10 +49,25 @@ canvas{display:block}
 <canvas id="c" width="800" height="760" aria-label="Kitchen play area"></canvas>
 
 <style>
-.card{position:fixed;z-index:2;top:var(--hud,56px);left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;background:rgba(43,29,46,.95);padding:16px;text-align:center;line-height:1.35;overflow:auto}
+.card{position:fixed;z-index:2;top:var(--hud,56px);left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(43,29,46,.95);padding:8px;text-align:center;line-height:1.35;overflow:hidden;touch-action:none}
 .card[hidden]{display:none}
 .card h1{font-size:clamp(28px,8vw,46px);color:#ffc44d;line-height:1.05}
-.card>*{flex-shrink:0}
+.fit{display:flex;flex-direction:column;align-items:center;gap:10px;flex-shrink:0;max-width:100%}
+.cols{display:flex;flex-direction:column;align-items:center;gap:10px}
+.col{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:390px}
+body.short .fit{gap:6px}
+body.short .cols{flex-direction:row;justify-content:center;gap:26px}
+body.short .card h1{font-size:30px}
+body.short .card p{font-size:13px}
+body.short .card button,body.short .card .btn{font-size:15px;padding:8px 14px}
+body.short .card input{font-size:15px;padding:6px}
+body.short .extra{display:none}
+body.short #steps{display:grid;grid-template-columns:1fr 1fr;max-width:660px}
+body.short #steps li{font-size:13px;padding:6px 10px}
+body.short #hud{padding:3px 8px}
+body.short #tools button{width:34px;height:30px;font-size:15px}
+.btn{display:inline-block;font:600 18px Fredoka,system-ui,sans-serif;border-radius:14px;padding:12px 22px;text-decoration:none;background:#25d366;color:#05351a;box-shadow:0 4px 0 #148a41}
+.btn[hidden]{display:none}
 .card p{max-width:430px;font-size:15px}
 .card input{font:600 18px Fredoka,system-ui,sans-serif;text-align:center;border:0;border-radius:12px;padding:10px;width:200px}
 #replay{max-width:100%;max-height:calc(var(--apph,600px)*.28);border:3px solid #ff6b6b;border-radius:12px}
@@ -73,12 +88,17 @@ canvas{display:block}
 #board li{display:flex;justify-content:space-between;gap:10px;background:#1b111d;border-radius:8px;padding:5px 10px}
 #board li.head{background:none;font-weight:700;color:#ffc44d;justify-content:center;margin-top:4px}
 #board li.now{outline:2px solid #8ee06b}
-body.short #end{justify-content:flex-start;gap:6px;padding:8px}
-body.short #endGrid section{padding:8px;gap:4px}
 body.short #end h1{font-size:34px}
-body.short #tiles{grid-template-columns:repeat(4,1fr)}
-body.short #tiles b{font-size:17px}
-#end .row{position:sticky;bottom:0;padding:6px;background:#2b1d2e;border-radius:14px}
+body.short #endGrid{flex-wrap:nowrap;max-width:700px;align-items:stretch}
+body.short #endGrid section{flex:0 0 340px;padding:8px;gap:4px}
+body.short #tiles{grid-template-columns:repeat(4,1fr);gap:5px}
+body.short #tiles div{padding:4px}
+body.short #tiles b{font-size:16px}
+body.short #tiles span{font-size:11px}
+body.short #board{font-size:12px;gap:3px}
+body.short #board li{padding:2px 8px}
+body.short #board li.extraRow{display:none}
+body.short #replay{max-height:105px}
 #replay[hidden]{display:none}
 #steps{list-style:none;max-width:400px;display:flex;flex-direction:column;gap:8px;text-align:left;font-size:15px}
 #steps li{display:flex;gap:10px;align-items:center;background:#4a2f3f;border-radius:12px;padding:9px 12px}
@@ -96,16 +116,25 @@ body.short #tiles b{font-size:17px}
 #players li.empty{opacity:.5}
 #players i{width:14px;height:14px;border-radius:50%;flex:none}
 #share{font:14px/1.4 ui-monospace,monospace;white-space:pre;background:#1b111d;border-radius:10px;padding:10px}
+#share[hidden]{display:none}
+body.short #steps{display:grid;grid-template-columns:1fr 1fr;max-width:660px}
+body.short #steps li{font-size:13px;padding:6px 10px}
+body.short #diffs button,body.short #lDiffs button{padding:6px 12px}
+body.short #players{width:300px}
+body.short #players li{font-size:12px;padding:5px 7px}
+
 </style>
-<div class="card" id="start">
+<div class="card" id="start"><div class="fit">
+  <div class="cols"><div class="col">
   <h1>Crumb Crew</h1>
   <button id="resume" hidden>▶ Resume run</button>
-  <p>You are very small. The giant is very big. Haul snacks home, beat your best, and <b>FREEZE</b> when the giant looks.</p>
+  <p class="extra">You are very small. The giant is very big. Haul snacks home, beat your best, and <b>FREEZE</b> when the giant looks.</p>
   <input id="name" maxlength="10" placeholder="your blob name" aria-label="Your blob name">
   <div id="diffs" role="group" aria-label="Difficulty"><button class="alt" data-d="0">Chill</button> <button class="alt" data-d="1">Normal</button> <button class="alt" data-d="2">Chaos</button></div>
   <button id="go">Play endless run</button>
   <button id="story" class="alt">Play the 3 heists</button>
   <p id="bestLine"></p>
+  </div><div class="col">
   <div id="online" hidden>
     <b>Play with friends</b>
     <div class="row"><button id="create">Create a room</button>
@@ -113,21 +142,26 @@ body.short #tiles b{font-size:17px}
   </div>
   <div id="roomBar" class="row" hidden><b id="roomName"></b><button id="toLobby" class="alt">Lobby</button><button id="leave2" class="alt">Leave room</button></div>
   <p id="netMsg" role="status"></p>
-  <p><b>Move:</b> drag on the kitchen, or arrows / WASD<br><b>Grab / hop:</b> the big button, or Space</p>
+  <p class="extra"><b>Move:</b> drag on the kitchen, or arrows / WASD<br><b>Grab / hop:</b> the big button, or Space</p>
   <p id="net">Playing with bot buddies.</p>
-</div>
-<div class="card" id="lobby" hidden>
+  </div></div>
+</div></div>
+<div class="card" id="lobby" hidden><div class="fit">
+  <div class="cols"><div class="col">
   <p>Room code</p>
   <h1 id="code"></h1>
-  <button id="invite">Copy invite link</button>
+  <p>Invite your friends</p>
+  <div class="row"><a id="waInvite" class="btn" target="_blank" rel="noopener">WhatsApp</a><button id="moreInvite">Instagram &amp; more</button><button id="invite" class="alt">Copy link</button></div>
   <p id="link"></p>
+  </div><div class="col">
   <ul id="players"></ul>
   <div id="lDiffs" class="row" role="group" aria-label="Difficulty"></div>
   <div class="row"><button id="lGo">Start endless run</button><button id="lStory" class="alt">Start the 3 heists</button></div>
   <p id="lWait" hidden>You're in! Waiting for the host to start…</p>
   <button id="leave" class="alt">Leave room</button>
-</div>
-<div class="card" id="how" hidden>
+  </div></div>
+</div></div>
+<div class="card" id="how" hidden><div class="fit">
   <h1>How to play</h1>
   <ol id="steps">
     <li><span>👉</span><div><b>Walk to a snack</b> marked with an arrow. Drag on the kitchen, or use arrows / WASD.</div></li>
@@ -137,15 +171,16 @@ body.short #tiles b{font-size:17px}
     <li><span>🐾</span><div><b>Run from shadows.</b> That is the cat.</div></li>
   </ol>
   <button id="ready">Got it</button>
-</div>
-<div class="card" id="pause" hidden>
+</div></div>
+<div class="card" id="pause" hidden><div class="fit">
   <h1 id="pTitle">Paused</h1>
   <p id="pSub">Take a breath. The giant will wait.</p>
   <button id="pResume">▶ Resume</button>
+  <button id="pInvite" class="alt" hidden>Invite friends</button>
   <button id="pRestart" class="alt">Restart run</button>
   <button id="pMenu" class="alt">Main menu</button>
-</div>
-<div class="card" id="end" hidden>
+</div></div>
+<div class="card" id="end" hidden><div class="fit">
   <div id="endGrid">
     <section>
       <p id="ribbon" hidden>★ NEW BEST ★</p>
@@ -162,13 +197,23 @@ body.short #tiles b{font-size:17px}
     </section>
   </div>
   <div id="share" hidden></div>
-  <div class="row"><button id="again">Play again</button><button id="shareBtn" class="alt">Share score</button><button id="copy" class="alt">Copy result</button><button id="menu" class="alt">Menu</button></div>
+  <div class="row"><button id="again">Play again</button><a id="waScore" class="btn" target="_blank" rel="noopener">WhatsApp</a><button id="shareBtn" class="alt">Share picture</button><button id="copy" class="alt">Copy result</button><button id="menu" class="alt">Menu</button></div>
   <p id="hostNote" hidden>Waiting for the host to start the next round.</p>
-</div>
+</div></div>
 </div>
 <button id="act" hidden>GRAB</button>
+<style>
+#kbd{position:fixed;z-index:6;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:8px;background:#2b1d2e;touch-action:none;user-select:none;-webkit-user-select:none}
+#kbd[hidden]{display:none}
+#kPrev{font-weight:700;font-size:24px;background:#fff6e6;color:#2b1d2e;border-radius:12px;min-width:240px;padding:6px 16px;text-align:center;letter-spacing:2px}
+#kLabel{font-size:13px;opacity:.8}
+.keys{display:flex;gap:5px;justify-content:center;width:100%;max-width:640px}
+.keys button{flex:1;max-width:60px;min-width:0;padding:0;height:calc(var(--apph,600px)*.12);max-height:52px;font-size:18px;border-radius:9px;background:#fff6e6;box-shadow:0 3px 0 #b8a98e}
+.keys button.wide{max-width:150px;flex:2.5;background:#ffc44d;box-shadow:0 3px 0 #b9791a}
+</style>
+<div id="kbd" hidden><div id="kLabel"></div><div id="kPrev"></div><div id="kRows"></div></div>
 
-<script src="peerjs.min.js"></script>
+<script src="mqtt.min.js"></script>
 <script src="net.js"></script>
 <script>
 "use strict";
@@ -191,14 +236,14 @@ function best(d){try{return num(+localStorage.getItem(bestKey(d)))}catch(e){retu
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function setSize(w,h){W=clamp(Math.round(w)||800,500,1900);H=clamp(Math.round(h)||760,600,1350);HOLE.y=H-80}
+function setSize(w,h){W=clamp(Math.round(w)||800,500,1900);H=clamp(Math.round(h)||760,540,1350);HOLE.y=H-80}
 /* bigger kitchens get faster blobs, so wide screens are not harder */
 const pace=()=>Math.max(1,Math.hypot(W,H-TOP)/1018);
 /* a kitchen shaped like the screen it is played on */
 function screenSize(){
   const el=document.getElementById('stage'),cw=el.clientWidth||800,ch=el.clientHeight||760,a=ch/cw;
   if(a>=1)return[560,clamp(560*a,700,1300)];
-  const h=ch<500?600:760;return[clamp(h/a,800,1800),h];
+  const h=ch<500?540:760;return[clamp(h/a,800,1800),h];
 }
 const num=(v,d=0)=>Number.isFinite(v)?v:d;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -218,11 +263,11 @@ function layout(lv,seed,stage=0){
   if(lv===0)return{obs:[at({x:300+j(110),y:330+j(80),r:52,k:'mug'}),at({x:520+j(110),y:530+j(80),r:44,k:'salt'})],
     items:[at({k:'cookie',x:660+j(80),y:230+j(50),r:56})],slots:[]};
   if(lv===1)return{obs:[],items:[],slots:[],button:at({x:400+j(100),y:390+j(90),r:88})};
-  const bx=sx(400+j(160)),mid=sy(390),y1=mid-90,y2=mid+90;
+  const bx=sx(400+j(160)),mid=sy(390),half=Math.min(90,(H-TOP)*.19),y1=mid-half,y2=mid+half;
   return{obs:[],tea:{y1,y2},bx,
     slots:[{x:bx,y:y2-30},{x:bx,y:y2-90},{x:bx,y:y2-150}],
     items:[at({k:'spoon',x:150+j(60),y:600+j(30),r:34}),at({k:'spoon',x:660+j(60),y:590+j(30),r:34}),at({k:'spoon',x:520+j(60),y:700+j(20),r:34})],
-    bean:{x:bx,y:mid-170}};
+    bean:{x:bx,y:Math.max(TOP+40,y1-80)}};
 }
 
 /* ---------- world (owned by the host) ---------- */
@@ -829,7 +874,7 @@ function endScreen(w){
     $('tiles').replaceChildren(tile(w.got,'snacks home'),tile('x'+Math.min(5,w.maxCombo||0),'best combo'),tile(w.stage+1,'stage reached'),tile(mmss(w.total),'survived'));
     if(haul.length){board.push(row('Snacks carried','','head'));haul.forEach(([n,c],k)=>board.push(row((k===0?'👑 ':'')+String(n).slice(0,10),c)))}
     board.push(row('Your top runs on '+D.name,'','head'));
-    top.forEach((r,k)=>board.push(row('#'+(k+1)+'  '+String(r.d).slice(0,12),Math.round(num(r.s)),r.id===w.run?'now':'')));
+    top.forEach((r,k)=>board.push(row('#'+(k+1)+'  '+String(r.d).slice(0,12),Math.round(num(r.s)),(r.id===w.run?'now':k>1?'extraRow':''))));
     result={big:String(w.score),unit:'points',title:RANKS[i][1],sub:w.got+' snacks · stage '+(w.stage+1)+' · '+D.name,who};
   }else{
     $('rank').textContent=won?'Master thieves':'Heist '+(w.lv+1)+' of 3';
@@ -844,9 +889,10 @@ function endScreen(w){
   $('share').textContent='Crumb Crew 🐜 '+DAY+'\n'+(run?w.score+' pts · '+result.title+'\n'+result.sub:won?'3/3 heists in '+mmss(w.total):'Busted on heist '+(w.lv+1)+'/3')+
     '\n'+(who?'Blame '+who+' 👀':'Ghost crew 👻')+(ONLINE?'\nBeat us: '+location.origin+location.pathname:'');
   $('share').hidden=true;$('replay').hidden=!clip;
-  $('copy').textContent='Copy result';$('shareBtn').textContent='Share score';
-  $('shareBtn').hidden=!ONLINE;
-  $('end').scrollTop=0;
+  $('copy').textContent='Copy result';$('shareBtn').textContent='Share picture';
+  $('shareBtn').hidden=$('waScore').hidden=!ONLINE;
+  $('waScore').href=whatsapp($('share').textContent);
+  fitCards();
 }
 /* a picture of the result, for stories and chats */
 function scoreCard(){
@@ -890,7 +936,10 @@ function show(name){
   for(const id of ['start','how','pause','lobby'])$(id).hidden=id!==name;
   $('resume').hidden=!running();
   netUi();
-  if(name==='lobby')$('link').textContent=inviteLink();
+  if(name==='lobby'){$('link').textContent=inviteLink();$('waInvite').href=whatsapp(inviteText()+' '+inviteLink());$('invite').textContent='Copy link'}
+  $('pInvite').hidden=!net;
+  $('kbd').hidden=true;typing=null;
+  requestAnimationFrame(fitCards);
   if(name){for(const k in keys)keys[k]=false;drag=null}
   if(name==='pause'){
     $('pTitle').textContent=isHost?'Paused':'Menu';
@@ -899,6 +948,51 @@ function show(name){
   }
   document.activeElement?.blur();
 }
+/* the phone's own keyboard cannot turn with the game, so touch screens get one that does */
+const TOUCH=matchMedia('(pointer: coarse)').matches;
+let typing=null;
+function kShow(){const v=typing.value;$('kPrev').textContent=v||' '}
+function kType(key){
+  const el=typing,max=el.maxLength;
+  if(key==='⌫')el.value=el.value.slice(0,-1);
+  else if(key==='Done'){$('kbd').hidden=true;typing=null;return}
+  else if(el.value.length<max){
+    const ch=key==='space'?' ':key;
+    el.value+=el.id==='codeIn'||!el.value||el.value.endsWith(' ')?ch:ch.toLowerCase();
+  }
+  kShow();
+}
+function kOpen(el){
+  typing=el;el.blur();
+  const code=el.id==='codeIn';
+  $('kLabel').textContent=code?'Room code':'Your blob name';
+  const rows=(code?[]:['1234567890']).concat(['QWERTYUIOP','ASDFGHJKL','ZXCVBNM']).map(r=>r.split(''));
+  rows[rows.length-1].push('⌫');rows.push(code?['Done']:['space','Done']);
+  $('kRows').style.display='contents';
+  $('kRows').replaceChildren(...rows.map(r=>{
+    const d=document.createElement('div');d.className='keys';
+    d.append(...r.map(k=>{const b=document.createElement('button');b.type='button';b.textContent=k;if(k==='Done'||k==='space')b.className='wide';b.onclick=()=>kType(k);return b}));
+    return d;
+  }));
+  kShow();$('kbd').hidden=false;
+}
+if(TOUCH)for(const id of ['name','codeIn']){const el=$(id);el.readOnly=true;el.inputMode='none';el.addEventListener('click',()=>kOpen(el))}
+
+/* shrink any screen that is taller or wider than the phone, so nothing ever scrolls */
+function fitCards(){
+  for(const card of document.querySelectorAll('.card:not([hidden])')){
+    const box=card.firstElementChild;
+    const k=Math.min(1,(card.clientHeight-12)/box.offsetHeight,(card.clientWidth-12)/box.offsetWidth);
+    const t=k<.995?'scale('+k.toFixed(3)+')':'';
+    if(box.style.transform!==t)box.style.transform=t;
+  }
+}
+setInterval(fitCards,150);
+
+/* ---------- sharing ---------- */
+const inviteText=()=>'Join my Crumb Crew! Room '+net.code+' 🐜';
+const whatsapp=text=>'https://wa.me/?text='+encodeURIComponent(text);
+function copy(text,done,fail){try{navigator.clipboard.writeText(text).then(done,fail)}catch(e){fail()}}
 $('create').onclick=()=>netStart('host');
 $('join').onclick=()=>{const c=window.CrumbNet.clean($('codeIn').value);if(c.length===5)netStart('guest',c);else $('netMsg').textContent='Room codes are 5 letters.'};
 $('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.stopPropagation();$('join').click()}});
@@ -906,12 +1000,10 @@ $('leave').onclick=$('leave2').onclick=()=>{netLeave(true);show('start')};
 $('toLobby').onclick=()=>show('lobby');
 $('lGo').onclick=()=>begin(3);
 $('lStory').onclick=()=>begin(0);
-$('invite').onclick=()=>{
-  const done=()=>$('invite').textContent='Copied! Send it to friends';
-  const url=inviteLink();
-  if(navigator.share&&matchMedia('(pointer: coarse)').matches){navigator.share({title:'Crumb Crew',text:'Join my crew! Room '+net.code,url}).catch(()=>{});return}
-  try{navigator.clipboard.writeText(url).then(done,()=>$('invite').textContent='Select the link below')}catch(e){$('invite').textContent='Select the link below'}
-};
+$('invite').onclick=()=>copy(inviteLink(),()=>$('invite').textContent='Copied!',()=>$('invite').textContent='Copy the link below');
+$('moreInvite').hidden=!navigator.share;
+$('moreInvite').onclick=()=>navigator.share({title:'Crumb Crew',text:inviteText(),url:inviteLink()}).catch(()=>{});
+$('pInvite').onclick=()=>show('lobby');
 const togglePause=()=>{if(panel)show(null);else if(running())show('pause')};
 let helpFrom=null;
 $('bHelp').onclick=()=>{if(panel==='how'){show(helpFrom);return}helpFrom=panel;show('how')};
